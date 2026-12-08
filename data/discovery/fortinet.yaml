@@ -24,7 +24,7 @@
 #            cna-source            — the CVE record's own field
 
 vendor: fortinet
-generated: 2026-12-01T16:16:27.880Z
+generated: 2026-12-08T20:35:53.341Z
 cves:
   CVE-2019-5591:
     discovery: EXTERNAL
@@ -2284,6 +2284,11 @@ cves:
     source: psirt-field
     advisory: FG-IR-26-273
     credit: Internal
+  CVE-2026-126260:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-26-274
+    credit: Internal
   CVE-2026-126261:
     discovery: INTERNAL
     source: psirt-acknowledgement
@@ -2709,7 +2714,7 @@ unavailable:
   CVE-2025-46773:
     advisory: FG-IR-25-246
     firstSeen: 2026-10-21T17:22:17.576Z
-    lastChecked: 2026-12-01T16:16:27.880Z
-    attempts: 31
+    lastChecked: 2026-12-08T20:35:53.341Z
+    attempts: 32
     acknowledged: "2026-11-10: CVE published 2026-10-13 citing FG-IR-25-246, page never went live;
       reported to Fortinet PSIRT"
