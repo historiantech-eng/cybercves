@@ -24,7 +24,7 @@
 #            cna-source            — the CVE record's own field
 
 vendor: fortinet
-generated: 2026-12-08T20:35:53.341Z
+generated: 2026-12-11T03:37:47.716Z
 cves:
   CVE-2019-5591:
     discovery: EXTERNAL
@@ -2305,6 +2305,11 @@ cves:
     source: psirt-field
     advisory: FG-IR-26-277
     credit: Internal
+  CVE-2026-147577:
+    discovery: INTERNAL
+    source: psirt-acknowledgement
+    advisory: FG-IR-26-290
+    credit: Internally discovered and reported by Theo Leleu of Fortinet Product Security team.
   CVE-2026-21643:
     discovery: INTERNAL
     source: psirt-field
