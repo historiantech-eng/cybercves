@@ -11,23 +11,42 @@ import type { Repository, UpsertResult } from '@cybercves/db';
  */
 
 /**
- * The oldest CVE ID year the site tracks.
+ * The first PUBLICATION year the site tracks.
  *
- * The deploy backfills from a sparse clone of cves/2024 onward and then
- * replaces D1 wholesale, so this is the de facto scope of production. The
- * delta feed has no such limit — it carries any record updated upstream, and
- * old IDs are revised all the time — so the Worker must apply the same cutoff
- * or D1 accumulates rows the next push deletes. Four of those (CVE-2020-26140
- * and friends, republished upstream) were enough to trip push:d1's shrink
- * guard and halt the deploy.
+ * Publication, not the year in the ID. An ID is reserved when a bug is reported
+ * and can be published years later: as of December 2026, 181 of our CVEs published
+ * since 2024 carry an older ID, some from 2019. Scoping by ID left them out, and unevenly, because
+ * the oldest year we show loses the most. That overstated year-over-year growth.
  *
- * Keep in step with `--from` and the sparse checkout in deploy.yml.
+ * The delta feed carries any record updated upstream, including old CVEs that
+ * were published long before this, so the delta paths apply the same cutoff.
+ * Otherwise D1 accumulates rows the next push deletes; four of those once
+ * tripped push:d1's shrink guard and halted the deploy.
+ *
+ * Keep in step with `--from` in deploy.yml.
  */
 export const FIRST_TRACKED_YEAR = 2024;
+
+/**
+ * The oldest CVE ID year worth reading to find everything published since
+ * FIRST_TRACKED_YEAR.
+ *
+ * The CVE List files records by ID year, so this bounds which directories the
+ * backfill opens. The oldest ID that has mattered so far is CVE-2019-*; the
+ * margin below it is deliberate. Keep in step with the sparse checkout in
+ * deploy.yml.
+ */
+export const FIRST_ID_YEAR = 2015;
 
 /** The year embedded in a CVE ID ("CVE-2024-1234" → 2024), or NaN. */
 export function cveIdYear(cveId: string): number {
   return Number.parseInt(cveId.slice(4, 8), 10);
+}
+
+/** The year a record was published, falling back to its ID year when undated. */
+export function recordYear(record: CveRecord): number {
+  const published = Number.parseInt(record.cveMetadata?.datePublished?.slice(0, 4) ?? '', 10);
+  return Number.isFinite(published) ? published : cveIdYear(record.cveMetadata?.cveId ?? '');
 }
 
 export interface IngestSummary extends UpsertResult {
@@ -39,7 +58,7 @@ export interface IngestSummary extends UpsertResult {
   unmatched: number;
   /** Withdrawn assignments, skipped before normalization. */
   rejected: number;
-  /** Records older than `fromYear`, skipped before normalization. */
+  /** Records published before `fromYear`, skipped before normalization. */
   outOfRange: number;
 }
 
@@ -61,8 +80,8 @@ export interface IngestOptions {
    */
   fullVersions?: boolean;
   /**
-   * Skip CVE IDs from before this year. The delta paths pass FIRST_TRACKED_YEAR;
-   * the backfill already limits years by which directories it reads.
+   * Skip CVEs published before this year. The delta paths pass
+   * FIRST_TRACKED_YEAR; the backfill passes its own `--from`.
    */
   fromYear?: number;
   now?: string;
@@ -92,7 +111,7 @@ export async function ingestRecords(
       continue;
     }
 
-    if (options.fromYear !== undefined && !(cveIdYear(record.cveMetadata.cveId) >= options.fromYear)) {
+    if (options.fromYear !== undefined && !(recordYear(record) >= options.fromYear)) {
       outOfRange++;
       continue;
     }

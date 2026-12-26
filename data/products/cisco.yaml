@@ -265,8 +265,10 @@ products:
   - slug: cisco-ssm-on-prem
     name: Cisco Smart Software Manager On-Prem
     categorySlug: network-management
-    aliases: [Cisco Smart Software Manager On-Prem]
-    patterns: ['\bsmart software manager\b']
+    # Renamed "Cisco License On-Prem" in the affected[] field during 2026, while
+    # the advisory titles still say Smart Software Manager On-Prem.
+    aliases: [Cisco Smart Software Manager On-Prem, Cisco License On-Prem]
+    patterns: ['\bsmart software manager\b', '\blicense on.?prem\b']
 
   # Routing, switching and wireless
   - slug: cisco-sd-wan-vedge
@@ -584,3 +586,42 @@ products:
     # pattern matches the family word rather than either exact form.
     aliases: [Cisco Industrial Ethernet Switches]
     patterns: ['\bindustrial ethernet\b']
+
+  # --- added from the review queue, 2026 year-end audit ---
+
+  - slug: cisco-snort
+    name: Snort (open source)
+    categorySlug: threat-detection
+    # The standalone engine, not the UTD IPS image that ships inside IOS XE.
+    aliases: [Cisco Open Source Snort3]
+    patterns: ['\bopen source snort']
+
+  - slug: cisco-jabber
+    name: Cisco Jabber
+    categorySlug: other
+    aliases: [Cisco Jabber, Jabber for Android]
+    patterns: ['^(cisco )?jabber\b']
+
+  - slug: cisco-staros
+    name: Cisco ASR 5000 (StarOS)
+    categorySlug: routing-switching
+    aliases: [Cisco ASR 5000 Series Software]
+    patterns: ['\basr 5000\b']
+
+  - slug: cisco-rcm
+    name: Cisco Redundancy Configuration Manager
+    categorySlug: routing-switching
+    aliases: [Cisco Redundancy Configuration Manager]
+    patterns: ['\bredundancy configuration manager\b']
+
+  - slug: cisco-industrial-network-director
+    name: Cisco Industrial Network Director
+    categorySlug: network-management
+    aliases: [Cisco Industrial Network Director]
+    patterns: ['\bindustrial network director\b']
+
+  - slug: cisco-modeling-labs
+    name: Cisco Modeling Labs
+    categorySlug: other
+    aliases: [Cisco Modeling Labs]
+    patterns: ['\bmodeling labs\b']

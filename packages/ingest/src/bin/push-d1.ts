@@ -41,7 +41,7 @@ const CHUNK = Number.parseInt(values.chunk, 10);
 /**
  * Both sides of the guard are measured over the years the site tracks.
  *
- * D1 can legitimately hold older IDs — the delta cron stored them before it
+ * D1 can legitimately hold older CVEs — the delta cron stored them before it
  * learned the cutoff — and this push is exactly what removes them. Counting
  * them would read their removal as data loss and block the deploy that fixes
  * it. Scoped to the constant rather than to local's oldest year, so a backfill
@@ -49,8 +49,8 @@ const CHUNK = Number.parseInt(values.chunk, 10);
  */
 const BASELINE_SQL =
   `SELECT COUNT(*) AS total, ` +
-  `SUM(CASE WHEN CAST(substr(cve_id, 5, 4) AS INTEGER) >= ${FIRST_TRACKED_YEAR} THEN 1 ELSE 0 END) AS n, ` +
-  `MAX(CASE WHEN CAST(substr(cve_id, 5, 4) AS INTEGER) >= ${FIRST_TRACKED_YEAR} THEN date_published END) AS newest ` +
+  `SUM(CASE WHEN COALESCE(published_year, CAST(substr(cve_id, 5, 4) AS INTEGER)) >= ${FIRST_TRACKED_YEAR} THEN 1 ELSE 0 END) AS n, ` +
+  `MAX(CASE WHEN published_year >= ${FIRST_TRACKED_YEAR} THEN date_published END) AS newest ` +
   `FROM cve`;
 
 /**
@@ -191,7 +191,7 @@ async function assertNotARegression(): Promise<void> {
   const outOfScope = remote.total - remote.count;
   if (outOfScope > 0) {
     console.log(
-      `D1 holds ${outOfScope} CVE(s) from before ${FIRST_TRACKED_YEAR} — outside the tracked ` +
+      `D1 holds ${outOfScope} CVE(s) published before ${FIRST_TRACKED_YEAR} — outside the tracked ` +
         `range, so this push drops them on purpose and the guard does not count them`,
     );
   }
