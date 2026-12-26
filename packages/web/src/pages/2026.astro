@@ -22,8 +22,6 @@ const peak = recap ? Math.max(1, ...recap.months.map((m) => m.total)) : 1;
 const complete = recap?.asOf === `${YEAR}-12-31`;
 
 const change = recap && previous ? growth(recap.total, previous.total) : null;
-const changeWithoutSplunk =
-  recap && previous ? growth(recap.total - recap.splunk, previous.total - previous.splunk) : null;
 
 // Of CVEs where someone is credited at all; the rest are reported beside it.
 const share = (d: DiscoverySplit) => pct(d.internal, d.internal + d.outside);
@@ -60,7 +58,7 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
           {recap.total.toLocaleString()} CVEs across the four vendors we track,{' '}
           {previous && `up from ${previous.total.toLocaleString()} in ${previous.year}. `}
           Of the {extra} extra CVEs, {extraInternal} were found by the vendors themselves, some of
-          them with new AI models. Most of the rest came from Splunk, which usually names no finder.
+          them with new AI models. Most of the rest name no finder.
           At least {recap.exploited} of the year’s CVEs have been exploited.
         </p>
         <p class="small muted">
@@ -73,7 +71,7 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
               <div class="stat-label">CVEs published</div>
               <div class="stat-value">{recap.total.toLocaleString()}</div>
               <div class="small muted">
-                {signed(change)}, or {signed(changeWithoutSplunk)} without Splunk
+                {signed(change)} on {YEAR - 1}
               </div>
             </div>
             <div>
@@ -98,7 +96,7 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
           <div class="section-head">
             <div>
               <h2 id="months-title">CVEs published each month</h2>
-              <p>Splunk is shown apart from its owner, Cisco, because it changes the picture.</p>
+              <p>By vendor. Acquired brands count under their owner.</p>
             </div>
           </div>
           <ul class="recap-legend">
@@ -177,8 +175,8 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
           <h2>What caused the spikes</h2>
           <p class="lede">
             Each spike comes down to one or two vendor release days. Fortinet and Palo Alto Networks
-            credit AI for specific batches, and Cisco says AI is speeding up its code reviews. Splunk,
-            the largest single source, gives no reason.
+            credit AI for specific batches, and Cisco says AI is speeding up its code reviews. Cisco’s
+            advisories for its Splunk products, behind the two busiest days, give no reason.
           </p>
           <div class="recap-spikes">
             {SPIKES.map((spike) => (
@@ -206,7 +204,7 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
           <p>
             Often, yes. Where a CVE says who found it, {share(recap.discovery)}% were found by the
             vendor{previous && `, up from ${share(previous.discovery)}% in ${previous.year}`}.
-            That leaves out {recap.discovery.notStated} CVEs with no finder named, most of them Splunk’s.
+            That leaves out {recap.discovery.notStated} CVEs with no finder named, most of them Cisco’s.
           </p>
           <div class="table-scroll">
             <table>
@@ -250,7 +248,7 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
               internally, and Palo Alto Networks and Cisco say they use AI but not on which CVEs.
             </li>
             <li>
-              <strong>{recap.bundled} CVEs each cover several bugs.</strong> Cisco and Splunk grouped
+              <strong>{recap.bundled} CVEs each cover several bugs.</strong> Cisco grouped
               similar bugs under one CVE in some releases, so the number of bugs fixed is higher
               than the number of CVEs.
             </li>
@@ -320,7 +318,8 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
           <p class="muted">
             We count CVEs by the date their record was published, which can be a day after the
             vendor’s advisory. The total includes {untracked} CVEs these vendors published that we could
-            not match to a product we track, some of them in other companies’ software. A higher count does not mean a less secure vendor: portfolios differ
+            not match to a product we track, some of them in other companies’ software. Acquired brands count under
+            their owner, so Splunk counts as Cisco and FortiSIEM as Fortinet. A higher count does not mean a less secure vendor: portfolios differ
             in size, and so do disclosure habits. Who found each bug comes from the vendor, and we
             cannot check it independently. See the <a href="/methodology">methodology</a>, or{' '}
             <a href="/feedback">report a correction</a>.

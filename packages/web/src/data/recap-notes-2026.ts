@@ -79,11 +79,11 @@ export const SPIKES: SpikeNote[] = [
   },
   {
     month: 8,
-    title: 'Splunk’s first large batch',
+    title: 'A large Cisco release for Splunk',
     parts: [
       {
         evidence: 'not-stated',
-        text: 'Splunk, which Cisco owns, accounts for 110 of the 125 CVEs published on August 19. Its advisories do not say why there were so many, and most of these CVEs credit nobody. Where someone is credited, it is usually a Splunk employee.',
+        text: 'Cisco’s Splunk products account for 110 of the 125 CVEs published on August 19. The advisories do not say why there were so many, and most of these CVEs credit nobody. Where someone is credited, it is usually a Splunk employee.',
         sources: [splunk('SVD-2026-0801')],
       },
       {
@@ -111,18 +111,18 @@ export const SPIKES: SpikeNote[] = [
   },
   {
     month: 10,
-    title: 'Two Cisco and Splunk release days',
+    title: 'Two Cisco release days',
     parts: [
       {
         evidence: 'internal-stated',
-        text: 'Most of October’s CVEs landed on two Wednesdays, the 7th and the 21st. Splunk had moved its September advisories to October 7, which pushed some CVEs from one month into the next. Some of its October advisories describe “internally identified vulnerabilities” and give one CVE to each group of similar bugs.',
+        text: 'Most of October’s CVEs landed on two Wednesdays, the 7th and the 21st. Cisco’s Splunk team had moved its September advisories to October 7, which pushed some CVEs from one month into the next. Some of its October advisories describe “internally identified vulnerabilities” and give one CVE to each group of similar bugs.',
         sources: [splunk('SVD-2026-0901'), splunk('SVD-2026-1008')],
       },
     ],
   },
   {
     month: 11,
-    title: 'Fortinet’s AI-assisted testing, and Splunk’s largest batch',
+    title: 'Fortinet’s AI-assisted testing, and Cisco’s largest Splunk release',
     parts: [
       {
         evidence: 'ai-stated',
@@ -136,7 +136,7 @@ export const SPIKES: SpikeNote[] = [
       },
       {
         evidence: 'not-stated',
-        text: 'Splunk’s advisories of November 18 cover SOAR, Enterprise Security and Enterprise. They give each bug its own CVE instead of grouping them as some did in October, which makes the month look larger by comparison. They do not explain the volume, and most credit nobody.',
+        text: 'Cisco’s Splunk advisories of November 18 cover SOAR, Enterprise Security and Enterprise. They give each bug its own CVE instead of grouping them as some did in October, which makes the month look larger by comparison. They do not explain the volume, and most credit nobody.',
         sources: [splunk('SVD-2026-1103'), splunk('SVD-2026-1106'), splunk('SVD-2026-1108')],
       },
     ],
@@ -169,7 +169,7 @@ export const OUTLOOK: OutlookNote[] = [
     title: 'CVE counts get harder to compare',
     text: 'One vendor may publish 40 CVEs for 40 bugs while another publishes five for the same number. We expect counts to say more about disclosure policy, and less about product quality, than they did before.',
     basis:
-      'Since July, Cisco has grouped similar bugs in its hardening releases under one CVE. Splunk did the same for some October advisories, then gave each bug its own CVE in November.',
+      'Since July, Cisco has grouped similar bugs in its hardening releases under one CVE. Its Splunk advisories did the same for some October fixes, then gave each bug its own CVE in November.',
     sources: [CISCO_RULES, splunk('SVD-2026-1008')],
   },
   {

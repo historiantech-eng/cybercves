@@ -20,10 +20,15 @@ const row = (over: Partial<RecapInput>): RecapInput => ({
 const JAN = new Date('2027-01-05T00:00:00Z');
 
 describe('buildRecap', () => {
-  it('counts Splunk apart from Cisco', () => {
-    expect(groupOf({ vendors: 'cisco', products: 'splunk-soar' })).toBe('splunk');
-    expect(groupOf({ vendors: 'cisco', products: 'cisco-ise' })).toBe('cisco');
-    expect(groupOf({ vendors: null, products: null })).toBeNull();
+  it('counts acquired brands under their owner', () => {
+    const recap = buildRecap(2026, [
+      row({ vendors: 'cisco', products: 'splunk-soar' }),
+      row({ vendors: 'cisco', products: 'cisco-ise' }),
+      row({ vendors: 'fortinet', products: 'fortinet-fortisiem' }),
+    ], JAN);
+    expect(recap.byGroup.cisco.total).toBe(2);
+    expect(recap.byGroup.fortinet.total).toBe(1);
+    expect(groupOf({ vendors: null })).toBeNull();
   });
 
   it('ignores KEV listings made after the year closed', () => {

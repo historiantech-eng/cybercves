@@ -17,10 +17,6 @@ const year = inWindow ?? (lateDecember ? NOW.getUTCFullYear() : null);
 const recap = year ? await loadRecap(year) : null;
 const previous = year && recap ? await loadRecap(year - 1) : null;
 const change = recap && previous ? growth(recap.total, previous.total) : null;
-const changeWithoutSplunk =
-  recap && previous
-    ? growth(recap.total - recap.splunk, previous.total - previous.splunk)
-    : null;
 
 const from = year ? Date.UTC(year + 1, 0, 1) : 0;
 const until = year ? Date.UTC(year + 1, 0, RECAP_LAST_DAY + 1) : 0;
@@ -56,8 +52,6 @@ const until = year ? Date.UTC(year + 1, 0, RECAP_LAST_DAY + 1) : 0;
             <div class="small muted">
               {change >= 0 ? '+' : ''}
               {change}% on {recap.year - 1}
-              {changeWithoutSplunk !== null &&
-                `, ${changeWithoutSplunk >= 0 ? '+' : ''}${changeWithoutSplunk}% without Splunk`}
             </div>
           )}
         </div>

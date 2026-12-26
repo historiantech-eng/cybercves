@@ -24,13 +24,15 @@ export interface RecapInput {
   is_bundle: number;
 }
 
-/** Splunk is split out of Cisco: it is large enough to change the story alone. */
+/**
+ * Acquired brands count under their owner, as /methodology says: Splunk is Cisco
+ * the same way FortiSIEM is Fortinet. Splitting one out means splitting them all.
+ */
 export const RECAP_GROUPS = [
   { key: 'check-point', label: 'Check Point' },
-  { key: 'cisco', label: 'Cisco (without Splunk)' },
+  { key: 'cisco', label: 'Cisco' },
   { key: 'fortinet', label: 'Fortinet' },
   { key: 'palo-alto', label: 'Palo Alto Networks' },
-  { key: 'splunk', label: 'Splunk (owned by Cisco)' },
 ] as const;
 export type RecapGroup = (typeof RECAP_GROUPS)[number]['key'];
 
@@ -63,7 +65,6 @@ export interface Recap {
   total: number;
   critical: number;
   exploited: number;
-  splunk: number;
   /** Exploited CVEs CISA had listed by the day they were published. */
   exploitedByPublication: number;
   wednesdays: number;
@@ -84,8 +85,7 @@ export interface Recap {
 
 const list = (value: string | null) => (value ?? '').split(',').filter(Boolean);
 
-export function groupOf(row: Pick<RecapInput, 'vendors' | 'products'>): RecapGroup | null {
-  if (list(row.products).some((p) => p.startsWith('splunk'))) return 'splunk';
+export function groupOf(row: Pick<RecapInput, 'vendors'>): RecapGroup | null {
   const vendor = list(row.vendors)[0];
   return RECAP_GROUPS.find((g) => g.key === vendor)?.key ?? null;
 }
@@ -128,7 +128,6 @@ export function buildRecap(year: number, input: readonly RecapInput[], now: Date
   const aiCredited: Recap['aiCredited'] = { total: 0, mythos: 0, byGroup: {} };
   const kev: RecapKev[] = [];
   let critical = 0;
-  let splunk = 0;
   let wednesdays = 0;
   let bundled = 0;
   let exploitedInternal = 0;
@@ -145,7 +144,6 @@ export function buildRecap(year: number, input: readonly RecapInput[], now: Date
     days.set(date, (days.get(date) ?? 0) + 1);
     if (new Date(`${date}T00:00:00Z`).getUTCDay() === 3) wednesdays += 1;
     if (row.severity === 'CRITICAL') critical += 1;
-    if (group === 'splunk') splunk += 1;
     if (row.is_bundle === 1) bundled += 1;
 
     countDiscovery(discovery, row.discovery);
@@ -188,7 +186,6 @@ export function buildRecap(year: number, input: readonly RecapInput[], now: Date
     total: rows.length,
     critical,
     exploited: kev.length,
-    splunk,
     exploitedByPublication: kev.filter((k) => k.kev_added <= k.date_published).length,
     wednesdays,
     months,
