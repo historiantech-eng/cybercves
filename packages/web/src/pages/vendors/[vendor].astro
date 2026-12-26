@@ -6,7 +6,7 @@ import DiscoveryBar from '../../components/DiscoveryBar.astro';
 import YearFilter from '../../components/YearFilter.astro';
 import SeverityChart from '../../components/SeverityChart.astro';
 import WatchButton from '../../components/WatchButton.astro';
-import { CURRENT_YEAR, db } from '../../lib/data';
+import { DEFAULT_YEAR, db } from '../../lib/data';
 import { toCompactRows } from '../../lib/cve-rows';
 
 export async function getStaticPaths() {
@@ -22,7 +22,7 @@ export async function getStaticPaths() {
   const allRows = (await Promise.all(years.map((year) => repo.listCveIndex(year)))).flat();
   // Current year only — the chart's year follows YearFilter, like every other
   // year-scoped figure on this page.
-  const currentYearRows = toCompactRows(await repo.listCveIndex(CURRENT_YEAR));
+  const currentYearRows = toCompactRows(await repo.listCveIndex(DEFAULT_YEAR));
   const allCategories = await repo.listCategories();
   const categoryNames = Object.fromEntries(allCategories.map((c) => [c.slug, c.name]));
   const watchable = await repo.listProducts();
@@ -43,7 +43,7 @@ export async function getStaticPaths() {
     vendors.map(async (vendor) => {
       // Year-scoped to match the filter default; the client swaps in other years
       // from the prebuilt stats bundle.
-      const products = await repo.getProductRollup(vendor.slug, CURRENT_YEAR);
+      const products = await repo.getProductRollup(vendor.slug, DEFAULT_YEAR);
       const discovery = discoveryByVendor.get(vendor.slug) ?? null;
       /**
        * Every category, not only the ones with CVEs.
@@ -56,7 +56,7 @@ export async function getStaticPaths() {
        * compact form.
        */
       const breakdown = new Map(
-        (await repo.getCategoryBreakdown(CURRENT_YEAR, vendor.slug)).map((r) => [
+        (await repo.getCategoryBreakdown(DEFAULT_YEAR, vendor.slug)).map((r) => [
           r.category_slug,
           r,
         ]),
@@ -193,19 +193,19 @@ const totalKev = products.reduce((sum, p) => sum + p.kev_count, 0);
     rows={severityRows}
     groupBy="category"
     groupLabels={categoryNames}
-    year={CURRENT_YEAR}
+    year={DEFAULT_YEAR}
     scopeField="vendor"
     scopeSlug={vendor.slug}
     caption={`How severe ${vendor.name}'s disclosures are, and where they land.`}
   />
 
-  <YearFilter years={years} selected={CURRENT_YEAR} scope={vendor.name} />
+  <YearFilter years={years} selected={DEFAULT_YEAR} scope={vendor.name} />
 
   <section class="section">
     <div class="card">
       <div class="section-head">
         <div>
-          <h2>By product category, <span data-stat-year-label>{CURRENT_YEAR}</span></h2>
+          <h2>By product category, <span data-stat-year-label>{DEFAULT_YEAR}</span></h2>
           <p>Compare firewall against endpoint exposure, and against last year.</p>
         </div>
       </div>
@@ -270,7 +270,7 @@ const totalKev = products.reduce((sum, p) => sum + p.kev_count, 0);
   <section class="section">
     <div class="card">
       <div class="section-head">
-        <div><h2>Products</h2><p><span data-stat-year-label>{CURRENT_YEAR}</span></p></div>
+        <div><h2>Products</h2><p><span data-stat-year-label>{DEFAULT_YEAR}</span></p></div>
       </div>
       <div class="table-scroll">
         <table>

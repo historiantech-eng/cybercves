@@ -1228,6 +1228,44 @@ export class Repository {
     );
   }
 
+  /** Rows behind the year-in-review page: the index plus credit text and KEV date. */
+  async listRecapRows(year: number) {
+    return this.#db.all<{
+      cve_id: string;
+      date_published: string | null;
+      severity: string | null;
+      score: number | null;
+      discovery: string | null;
+      credit_text: string | null;
+      vendors: string | null;
+      products: string | null;
+      kev_added: string | null;
+      ransomware_known: number;
+      vector: string | null;
+      epss: number | null;
+      is_bundle: number;
+    }>(
+      `SELECT c.cve_id, c.date_published, c.cvss_severity AS severity,
+              c.cvss_base_score AS score, c.discovery, c.credit_text,
+              (SELECT GROUP_CONCAT(DISTINCT cp.vendor_slug) FROM cve_product cp WHERE cp.cve_id = c.cve_id) AS vendors,
+              (SELECT GROUP_CONCAT(DISTINCT cp.product_slug) FROM cve_product cp WHERE cp.cve_id = c.cve_id) AS products,
+              k.date_added AS kev_added,
+              COALESCE(k.ransomware_known, 0) AS ransomware_known,
+              c.cvss_vector AS vector, e.score AS epss,
+              -- One CVE ID standing for several bugs, in the vendors' own wording.
+              CASE WHEN c.description LIKE '%internally discovered vulnerabilities%'
+                     OR c.description LIKE '%grouped under the Common Weakness%'
+                     OR c.description LIKE '%grouped by Common Weakness%'
+                   THEN 1 ELSE 0 END AS is_bundle
+       FROM cve c
+       LEFT JOIN kev k  ON k.cve_id = c.cve_id
+       LEFT JOIN epss e ON e.cve_id = c.cve_id
+       WHERE c.published_year = ? AND c.state = 'PUBLISHED'
+       ORDER BY c.date_published DESC, c.cve_id`,
+      [year],
+    );
+  }
+
   /** Years that actually have data, so the build only emits shards that exist. */
   async listYears(): Promise<number[]> {
     const rows = await this.#db.all<{ y: number }>(

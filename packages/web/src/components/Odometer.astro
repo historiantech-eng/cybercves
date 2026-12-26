@@ -14,7 +14,7 @@ const digits = String(value).split('');
   swaps in the live number from the Worker's KV-backed API, so the counter is
   fresh between nightly rebuilds without any rebuild at all.
 */}
-<p class="hero-label">CVEs published in {year}</p>
+<p class="hero-label">CVEs published in <span data-live-year>{year}</span></p>
 <p class="hero-number">
   <span class="odo" data-odometer data-value={value} aria-live="polite" aria-atomic="true">
     <span class="sr-only" data-odometer-text>{value.toLocaleString()}</span>
@@ -46,6 +46,7 @@ const digits = String(value).split('');
 
 <script>
   import { latestLinkState } from '../lib/latest-link';
+  import { formatPace } from '../lib/new-year';
 
   // The counter is a query over the current year, so it rolls over on 1 January
   // by itself — there is no scheduled reset job to fail.
@@ -90,12 +91,24 @@ const digits = String(value).split('');
       const res = await fetch('/api/v1/live', { headers: { accept: 'application/json' } });
       if (!res.ok) return;
       const live = (await res.json()) as {
+        year?: number;
         total?: number;
         addedToday?: number;
-        byVendor?: Array<{ vendor_slug: string; n: number }>;
+        rollup?: Array<{ vendor_slug: string; cve_count: number }>;
         pace?: { current?: number; previousYearToDate?: number };
         latest?: Array<{ cve_id: string }>;
       };
+
+      // The API rolls to the new year at midnight UTC; this page does not until
+      // its next build. Relabel, or the new year's zero sits under last year.
+      if (typeof live.year === 'number') {
+        for (const el of document.querySelectorAll('[data-live-year]')) {
+          el.textContent = String(live.year);
+        }
+        for (const el of document.querySelectorAll('[data-live-prev-year]')) {
+          el.textContent = String(live.year - 1);
+        }
+      }
 
       if (typeof live.total === 'number' && live.total !== Number(root.dataset.value)) {
         root.dataset.value = String(live.total);
@@ -144,23 +157,21 @@ const digits = String(value).split('');
         // Recomputed rather than read: the percentage is derived from both
         // figures, and updating them while leaving a stale delta underneath
         // would trade one visible inconsistency for a less obvious one.
-        const delta = previous > 0 ? ((current - previous) / previous) * 100 : null;
-        setText(
-          '[data-pace-delta]',
-          delta === null ? '—' : `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}%`,
-        );
+        setText('[data-pace-delta]', formatPace(current, previous));
       }
 
-      // Re-scale the vendor race against the live maximum.
+      // Re-scale the vendor race against the live maximum. `rollup`, not
+      // `byVendor`: the race counts security products only, and byVendor counts
+      // everything, so using it swapped in larger numbers than the card claims.
       const race = document.querySelector<HTMLElement>('[data-vendor-race]');
-      if (race && live.byVendor?.length) {
-        const max = Math.max(1, ...live.byVendor.map((v) => v.n));
-        for (const vendor of live.byVendor) {
+      if (race && live.rollup?.length && race.dataset.vendorRace === String(live.year)) {
+        const max = Math.max(1, ...live.rollup.map((v) => v.cve_count));
+        for (const vendor of live.rollup) {
           const row = race.querySelector<HTMLElement>(`[data-vendor="${vendor.vendor_slug}"]`);
           const bar = row?.querySelector<HTMLElement>('.race-bar');
           const val = row?.querySelector<HTMLElement>('.race-value');
-          if (bar) bar.style.width = `${Math.max((vendor.n / max) * 100, 1)}%`;
-          if (val) val.textContent = vendor.n.toLocaleString();
+          if (bar) bar.style.width = `${Math.max((vendor.cve_count / max) * 100, 1)}%`;
+          if (val) val.textContent = vendor.cve_count.toLocaleString();
         }
       }
     } catch {

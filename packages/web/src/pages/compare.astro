@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CURRENT_YEAR, db } from '../lib/data';
+import { DEFAULT_YEAR, db } from '../lib/data';
 
 const repo = db();
 const years = repo ? await repo.listYears() : [];
@@ -10,7 +10,7 @@ const categories = repo ? await repo.listCategories() : [];
 // Server-rendered default so the page is indexable and useful without JS.
 // getCategoryBreakdown orders by the category's own `sort`, where firewall is
 // first, so the seed already leads with the same category the chart pins.
-const seed = repo ? await repo.getCategoryBreakdown(CURRENT_YEAR) : [];
+const seed = repo ? await repo.getCategoryBreakdown(DEFAULT_YEAR) : [];
 ---
 
 <Base
@@ -29,7 +29,7 @@ const seed = repo ? await repo.getCategoryBreakdown(CURRENT_YEAR) : [];
     <div>
       <label for="cmp-year">Year</label>
       <select id="cmp-year" data-cmp-year>
-        {years.map((y) => <option value={y} selected={y === CURRENT_YEAR}>{y}</option>)}
+        {years.map((y) => <option value={y} selected={y === DEFAULT_YEAR}>{y}</option>)}
       </select>
     </div>
     <div>
@@ -81,7 +81,7 @@ const seed = repo ? await repo.getCategoryBreakdown(CURRENT_YEAR) : [];
           <thead>
             <tr>
               <th scope="col">Category</th>
-              <th scope="col" class="num">Risk ({CURRENT_YEAR})</th>
+              <th scope="col" class="num">Risk ({DEFAULT_YEAR})</th>
               <th scope="col" class="num">CVEs</th>
               <th scope="col" class="num">Exploited</th>
             </tr>

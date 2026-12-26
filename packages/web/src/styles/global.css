@@ -1297,3 +1297,145 @@ th.num {
   flex-wrap: wrap;
   gap: 6px 8px;
 }
+
+/* --------------------------------------------------------- year in review */
+
+/* Global for the same reason as .runway above: no new inline <style> hashes. */
+
+.recap-band {
+  border-color: var(--series-1);
+  margin-top: 24px;
+}
+.recap-band[hidden] {
+  display: none;
+}
+.recap-title {
+  margin-top: 34px;
+}
+@media (max-width: 600px) {
+  .recap-band .section-head {
+    display: block;
+  }
+  .recap-band .stat-row {
+    gap: 16px 28px;
+  }
+}
+.recap-band-link {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.recap-legend {
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 6px 18px;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+.recap-key {
+  border-radius: 2px;
+  display: inline-block;
+  height: 10px;
+  margin-right: 6px;
+  width: 10px;
+}
+.recap-chart {
+  border-bottom: 1px solid var(--baseline);
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(12, 1fr);
+  height: 260px;
+  margin-bottom: 40px;
+}
+.recap-col {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-end;
+  min-width: 0;
+  position: relative;
+}
+.recap-total {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+/* The total above the bar needs its own room, so the tallest bar stops short. */
+.recap-stack {
+  border-radius: 4px 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  gap: 2px;
+  max-width: 34px;
+  min-height: 3px;
+  overflow: hidden;
+  width: 100%;
+}
+.recap-seg {
+  flex-basis: 0;
+}
+.recap-month {
+  color: var(--text-secondary);
+  font-size: 12px;
+  position: absolute;
+  top: calc(100% + 6px);
+}
+.recap-tip {
+  background: var(--surface-1);
+  border: 1px solid var(--baseline);
+  border-radius: 6px;
+  bottom: 40%;
+  display: none;
+  font-size: 12px;
+  left: 50%;
+  padding: 8px 10px;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 5;
+}
+.recap-tip > * {
+  display: block;
+}
+.recap-col:hover .recap-tip,
+.recap-col:focus-visible .recap-tip {
+  display: block;
+}
+/* Keep the tip on screen at both ends of the row. */
+.recap-col:nth-child(-n + 3) .recap-tip {
+  left: 0;
+  transform: none;
+}
+.recap-col:nth-last-child(-n + 3) .recap-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.recap-spikes {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 860px) {
+  .recap-spikes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.recap-spikes p {
+  margin: 6px 0;
+}
+.recap-when {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.recap-part + .recap-part {
+  border-top: 1px solid var(--gridline);
+  margin-top: 14px;
+  padding-top: 12px;
+}

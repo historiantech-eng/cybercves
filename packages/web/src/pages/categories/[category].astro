@@ -4,7 +4,7 @@ import ReportIssue from '../../components/ReportIssue.astro';
 import CveTable from '../../components/CveTable.astro';
 import VendorRace from '../../components/VendorRace.astro';
 import SeverityChart from '../../components/SeverityChart.astro';
-import { CURRENT_YEAR } from '../../lib/data';
+import { DEFAULT_YEAR } from '../../lib/data';
 import { db } from '../../lib/data';
 import { toCompactRows } from '../../lib/cve-rows';
 
@@ -18,7 +18,7 @@ export async function getStaticPaths() {
   const years = await repo.listYears();
   const allRows = (await Promise.all(years.map((year) => repo.listCveIndex(year)))).flat();
   // Current year only, to match the shard the client re-reads.
-  const currentYearRows = toCompactRows(await repo.listCveIndex(CURRENT_YEAR));
+  const currentYearRows = toCompactRows(await repo.listCveIndex(DEFAULT_YEAR));
   const vendorLabels = Object.fromEntries(vendors.map((v) => [v.slug, v.name]));
 
   return categories.map((category) => {
@@ -73,17 +73,17 @@ const { category, race, rows, totalCves, kevCount, years, vendorLabels, severity
     rows={severityRows}
     groupBy="vendor"
     groupLabels={vendorLabels}
-    year={CURRENT_YEAR}
+    year={DEFAULT_YEAR}
     scopeField="category"
     scopeSlug={category.slug}
-    caption={`${CURRENT_YEAR} disclosures in ${category.name}.`}
+    caption={`${DEFAULT_YEAR} disclosures in ${category.name}.`}
   />
 
   <section class="section">
     <div class="card">
       <div class="section-head">
         <div><h2>CVEs by vendor</h2><p>All years, distinct CVEs.</p></div>
-        <a class="small" href={`/compare?year=${CURRENT_YEAR}`}>Compare by year →</a>
+        <a class="small" href={`/compare?year=${DEFAULT_YEAR}`}>Compare by year →</a>
       </div>
       <VendorRace rows={race} unit="CVEs" />
     </div>

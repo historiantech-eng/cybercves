@@ -1,0 +1,332 @@
+---
+import Base from '../layouts/Base.astro';
+import CveTable from '../components/CveTable.astro';
+import SourceList from '../components/SourceList.astro';
+import { ARTEX_SOURCES, EVIDENCE_LABEL, OUTLOOK, SPIKES } from '../data/recap-notes-2026';
+import { formatDate } from '../lib/data';
+import { RECAP_GROUPS, growth, type DiscoverySplit } from '../lib/recap';
+import { loadRecap } from '../lib/recap-data';
+
+const YEAR = 2026;
+const recap = await loadRecap(YEAR);
+const previous = await loadRecap(YEAR - 1);
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const pct = (n: number, of: number) => (of > 0 ? Math.round((n / of) * 100) : 0);
+const rate = (n: number, of: number) => (of > 0 ? `${((n / of) * 100).toFixed(1)}%` : '—');
+const signed = (n: number | null) => (n === null ? '—' : `${n >= 0 ? '+' : ''}${n}%`);
+
+const peak = recap ? Math.max(1, ...recap.months.map((m) => m.total)) : 1;
+const complete = recap?.asOf === `${YEAR}-12-31`;
+
+const change = recap && previous ? growth(recap.total, previous.total) : null;
+const changeWithoutSplunk =
+  recap && previous ? growth(recap.total - recap.splunk, previous.total - previous.splunk) : null;
+
+// Of CVEs where someone is credited at all; the rest are reported beside it.
+const share = (d: DiscoverySplit) => pct(d.internal, d.internal + d.outside);
+
+// The rise, split by who found the bugs.
+const extra = recap && previous ? recap.total - previous.total : 0;
+const extraInternal = recap && previous ? recap.discovery.internal - previous.discovery.internal : 0;
+const untracked = recap ? recap.months.reduce((sum, m) => sum + m.other, 0) : 0;
+
+const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) => ({
+  ...k,
+  date_added: k.kev_added,
+  in_kev: 1,
+  vendors: k.vendors.join(','),
+  products: k.products.join(','),
+}));
+
+---
+
+<Base
+  title={`${YEAR} in review`}
+  description={`What happened in ${YEAR} across Fortinet, Palo Alto Networks, Cisco and Check Point: the CVE spikes, what caused them, who found the bugs, and what to expect in ${YEAR + 1}.`}
+  path={`/${YEAR}`}
+>
+  {
+    !recap ? (
+      <div class="card empty">
+        <p>No data loaded yet.</p>
+      </div>
+    ) : (
+      <>
+        <h1 class="recap-title">{YEAR} in review</h1>
+        <p class="lede">
+          {recap.total.toLocaleString()} CVEs across the four vendors we track,{' '}
+          {previous && `up from ${previous.total.toLocaleString()} in ${previous.year}. `}
+          Of the {extra} extra CVEs, {extraInternal} were found by the vendors themselves, some of
+          them with new AI models. Most of the rest came from Splunk, which usually names no finder.
+          At least {recap.exploited} of the year’s CVEs have been exploited.
+        </p>
+        <p class="small muted">
+          {complete ? `Figures as of ${formatDate(recap.asOf)}.` : `Figures through ${formatDate(recap.asOf)}. They will be final after December 31.`}
+        </p>
+
+        <section class="section card">
+          <div class="stat-row">
+            <div>
+              <div class="stat-label">CVEs published</div>
+              <div class="stat-value">{recap.total.toLocaleString()}</div>
+              <div class="small muted">
+                {signed(change)}, or {signed(changeWithoutSplunk)} without Splunk
+              </div>
+            </div>
+            <div>
+              <div class="stat-label">Rated critical</div>
+              <div class="stat-value">{recap.critical.toLocaleString()}</div>
+              {previous && <div class="small muted">{previous.critical} in {previous.year}</div>}
+            </div>
+            <div>
+              <div class="stat-label">Known exploited</div>
+              <div class="stat-value">{recap.exploited.toLocaleString()}</div>
+              {previous && <div class="small muted">{previous.exploited} in {previous.year}</div>}
+            </div>
+            <div>
+              <div class="stat-label">Published on a Wednesday</div>
+              <div class="stat-value">{pct(recap.wednesdays, recap.total)}%</div>
+              <div class="small muted">busiest day: {formatDate(recap.topDays[0].date)}, {recap.topDays[0].n} CVEs</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section card" aria-labelledby="months-title">
+          <div class="section-head">
+            <div>
+              <h2 id="months-title">CVEs published each month</h2>
+              <p>Splunk is shown apart from its owner, Cisco, because it changes the picture.</p>
+            </div>
+          </div>
+          <ul class="recap-legend">
+            {RECAP_GROUPS.map((g, i) => (
+              <li>
+                <span class="recap-key" style={`background: var(--cat-${i + 1})`} aria-hidden="true" />
+                {g.label}
+              </li>
+            ))}
+            <li>
+              <span class="recap-key" style="background: var(--status-unknown)" aria-hidden="true" />
+              No tracked product
+            </li>
+          </ul>
+          <div class="recap-chart" role="group" aria-label={`CVEs per month in ${YEAR}`}>
+            {recap.months.map((m) => (
+              <div
+                class="recap-col"
+                tabindex="0"
+                role="img"
+                aria-label={`${FULL_MONTHS[m.month - 1]}: ${m.total} CVEs`}
+              >
+                <span class="recap-total">{m.total}</span>
+                <div class="recap-stack" style={`height: ${(m.total / peak) * 100}%`}>
+                  {m.other > 0 && (
+                    <span class="recap-seg" style={`flex-grow: ${m.other}; background: var(--status-unknown)`} />
+                  )}
+                  {RECAP_GROUPS.map((g, i) => ({ g, i })).reverse().map(({ g, i }) =>
+                    m.groups[g.key] > 0 ? (
+                      <span class="recap-seg" style={`flex-grow: ${m.groups[g.key]}; background: var(--cat-${i + 1})`} />
+                    ) : null,
+                  )}
+                </div>
+                <span class="recap-month">{MONTHS[m.month - 1]}</span>
+                <div class="recap-tip" aria-hidden="true">
+                  <strong>{FULL_MONTHS[m.month - 1]}: {m.total}</strong>
+                  {RECAP_GROUPS.map((g, i) => m.groups[g.key] > 0 && (
+                    <span>
+                      <span class="recap-key" style={`background: var(--cat-${i + 1})`} />
+                      {g.label}: {m.groups[g.key]}
+                    </span>
+                  ))}
+                  {m.other > 0 && <span>No tracked product: {m.other}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <details>
+            <summary class="small">View as a table</summary>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Month</th>
+                    {RECAP_GROUPS.map((g) => <th scope="col" class="num">{g.label}</th>)}
+                    <th scope="col" class="num">No tracked product</th>
+                    <th scope="col" class="num">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recap.months.map((m) => (
+                    <tr>
+                      <td>{FULL_MONTHS[m.month - 1]}</td>
+                      {RECAP_GROUPS.map((g) => <td class="num">{m.groups[g.key]}</td>)}
+                      <td class="num">{m.other}</td>
+                      <td class="num">{m.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <section class="section">
+          <h2>What caused the spikes</h2>
+          <p class="lede">
+            Each spike comes down to one or two vendor release days. Fortinet and Palo Alto Networks
+            credit AI for specific batches, and Cisco says AI is speeding up its code reviews. Splunk,
+            the largest single source, gives no reason.
+          </p>
+          <div class="recap-spikes">
+            {SPIKES.map((spike) => (
+              <article class="card">
+                <p class="recap-when">
+                  {FULL_MONTHS[spike.month - 1]} · {recap.months[spike.month - 1].total} CVEs
+                </p>
+                <h3>{spike.title}</h3>
+                {spike.parts.map((part) => (
+                  <div class="recap-part">
+                    <span class="reason-chip">{EVIDENCE_LABEL[part.evidence]}</span>
+                    <p>{part.text}</p>
+                    <p class="small muted">
+                      <SourceList sources={part.sources} />
+                    </p>
+                  </div>
+                ))}
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="section card">
+          <h2>Were vendors fixing their own bugs?</h2>
+          <p>
+            Often, yes. Where a CVE says who found it, {share(recap.discovery)}% were found by the
+            vendor{previous && `, up from ${share(previous.discovery)}% in ${previous.year}`}.
+            That leaves out {recap.discovery.notStated} CVEs with no finder named, most of them Splunk’s.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Vendor</th>
+                  <th scope="col" class="num">Found by vendor</th>
+                  <th scope="col" class="num">Reported by others</th>
+                  <th scope="col" class="num">Not stated</th>
+                  {previous && <th scope="col" class="num">Vendor share, {previous.year}</th>}
+                  <th scope="col" class="num">Vendor share, {YEAR}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RECAP_GROUPS.map((g) => {
+                  const now = recap.byGroup[g.key];
+                  const then = previous?.byGroup[g.key];
+                  // A share drawn from a minority of records would misstate a
+                  // named company, so it is withheld — the DiscoveryBar rule.
+                  const show = (d: DiscoverySplit) =>
+                    d.total > 0 && (d.internal + d.outside) / d.total >= 0.4 ? `${share(d)}%` : 'Too few named';
+                  return (
+                    <tr>
+                      <td>{g.label}</td>
+                      <td class="num">{now.internal}</td>
+                      <td class="num">{now.outside}</td>
+                      <td class="num">{now.notStated}</td>
+                      {then && <td class="num">{show(then)}</td>}
+                      <td class="num">{show(now)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li>
+              <strong>AI is named on {recap.aiCredited.total} CVEs</strong>, all Fortinet’s, and{' '}
+              {recap.aiCredited.mythos} of those name Claude Mythos. Treat that as a minimum.
+              Another 38 CVEs from Fortinet’s November release say only that they were found
+              internally, and Palo Alto Networks and Cisco say they use AI but not on which CVEs.
+            </li>
+            <li>
+              <strong>{recap.bundled} CVEs each cover several bugs.</strong> Cisco and Splunk grouped
+              similar bugs under one CVE in some releases, so the number of bugs fixed is higher
+              than the number of CVEs.
+            </li>
+            <li>
+              <strong>Finding a bug yourself does not mean finding it first.</strong>{' '}
+              {recap.exploitedInternal} of the {recap.discovery.internal} CVEs vendors found
+              ({rate(recap.exploitedInternal, recap.discovery.internal)}) are known to have been
+              exploited, against {recap.exploitedOutside} of the {recap.discovery.outside} reported by
+              others ({rate(recap.exploitedOutside, recap.discovery.outside)}).
+            </li>
+          </ul>
+        </section>
+
+        <section class="section card">
+          <h2>Attackers used AI too</h2>
+          <p>
+            ARTEX, an open-source tool that runs penetration tests with AI agents, appeared on GitHub
+            in July. GitHub removed it in October, but copies remain. Microsoft saw it in many attacks
+            on a flaw in its IIS web server (CVE-2026-142748). It is an attack tool, and we found no
+            evidence that it caused any of the CVE spikes above. The reports we read
+            do not link it to the vendors we track.
+          </p>
+          <p>
+            Of the {recap.exploited} exploited CVEs here, {recap.exploitedByPublication} were on
+            CISA’s exploited list by the day they were published.
+          </p>
+          <p class="small muted">
+            <SourceList sources={ARTEX_SOURCES} />
+          </p>
+        </section>
+
+        <section class="section">
+          <h2>What we expect in {YEAR + 1}</h2>
+          <p class="lede">These are our opinions, with the evidence behind each one.</p>
+          <div class="recap-spikes">
+            {OUTLOOK.map((note) => (
+              <article class="card">
+                <h3>{note.title}</h3>
+                <p>{note.text}</p>
+                <p class="small muted">
+                  <strong>Why:</strong> {note.basis}
+                  {' '}<SourceList sources={note.sources} />
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="section" id="patch">
+          <div class="section-head">
+            <div>
+              <h2>Start {YEAR + 1} by checking these</h2>
+              <p>
+                The {kevRows.length} CVEs from {YEAR} in products we track that CISA lists as exploited,
+                latest listing first.
+              </p>
+            </div>
+            <a class="small" href="/check">Check a version →</a>
+          </div>
+          <div class="card">
+            <CveTable rows={kevRows} showKevTiming caption={`Exploited CVEs published in ${YEAR}`} />
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>How to read these numbers</h2>
+          <p class="muted">
+            We count CVEs by the date their record was published, which can be a day after the
+            vendor’s advisory. The total includes {untracked} CVEs these vendors published that we could
+            not match to a product we track, some of them in other companies’ software. A higher count does not mean a less secure vendor: portfolios differ
+            in size, and so do disclosure habits. Who found each bug comes from the vendor, and we
+            cannot check it independently. See the <a href="/methodology">methodology</a>, or{' '}
+            <a href="/feedback">report a correction</a>.
+          </p>
+        </section>
+      </>
+    )
+  }
+</Base>

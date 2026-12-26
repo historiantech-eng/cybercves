@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Repository } from '@cybercves/db';
 import { NodeSqliteDriver } from '@cybercves/db/drivers/node';
+import { defaultYear } from './new-year';
 
 /**
  * Build-time data access.
@@ -45,7 +46,20 @@ export function db(): Repository | null {
   return repo;
 }
 
-export const CURRENT_YEAR = new Date().getUTCFullYear();
+/**
+ * Build time. CYBERCVE_NOW overrides it so the January pages can be previewed
+ * and checked in December: `CYBERCVE_NOW=2027-01-02T12:00:00Z npm run build:web`.
+ */
+export const NOW = process.env.CYBERCVE_NOW ? new Date(process.env.CYBERCVE_NOW) : new Date();
+
+/** The calendar year. The hero counter uses this and resets on 1 January. */
+export const CURRENT_YEAR = NOW.getUTCFullYear();
+
+/**
+ * The year every other panel opens on: last year until 15 January, so charts do
+ * not go blank, or rank vendors on a single CVE, while the new year fills in.
+ */
+export const DEFAULT_YEAR = defaultYear(NOW);
 
 export type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE';
 

@@ -9,7 +9,12 @@ interface Props {
   rows: Row[];
   /** Rendered next to each bar and in the tooltip. */
   unit?: string;
-  live?: boolean;
+  /**
+   * The year these rows are for, when the homepage poll may refresh them. The
+   * poll skips a payload for any other year: in early January the live rollup is
+   * the new year's while this race still shows the one that closed.
+   */
+  live?: number;
   /**
    * Which measure a YearFilter on the same page should re-render this race from
    * when the year or category changes. Leave unset for a race the filter must
@@ -18,7 +23,7 @@ interface Props {
   filterBy?: 'risk' | 'cve_count';
 }
 
-const { rows, unit = 'CVEs', live = false, filterBy } = Astro.props;
+const { rows, unit = 'CVEs', live, filterBy } = Astro.props;
 const max = Math.max(1, ...rows.map((r) => r.value));
 const fmt = (n: number) => (Number.isInteger(n) ? n.toLocaleString() : n.toFixed(1));
 ---
@@ -36,7 +41,7 @@ const fmt = (n: number) => (Number.isInteger(n) ? n.toLocaleString() : n.toFixed
 */}
 <div
   class="race"
-  data-vendor-race={live ? '' : undefined}
+  data-vendor-race={live}
   data-stat-race={filterBy}
   data-stat-race-unit={filterBy ? unit : undefined}
 >
