@@ -240,7 +240,8 @@ products:
 
   - slug: fortinet-fortiwlm
     name: FortiWLM
-    categorySlug: routing-switching
+    # The management console for FortiWLC controllers, not a controller itself.
+    categorySlug: network-management
     aliases: [FortiWLM]
     patterns: ['^fortiwlm']
 
