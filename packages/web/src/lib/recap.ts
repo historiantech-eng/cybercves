@@ -68,7 +68,7 @@ export interface Recap {
   /** Exploited CVEs CISA had listed by the day they were published. */
   exploitedByPublication: number;
   wednesdays: number;
-  months: Array<{ month: number; total: number; groups: Record<RecapGroup, number>; other: number }>;
+  months: Array<{ month: number; total: number; groups: Record<RecapGroup, number> }>;
   topDays: Array<{ date: string; n: number }>;
   discovery: DiscoverySplit;
   byGroup: Record<RecapGroup, DiscoverySplit>;
@@ -111,7 +111,11 @@ function countDiscovery(split: DiscoverySplit, discovery: string | null) {
 export function buildRecap(year: number, input: readonly RecapInput[], now: Date): Recap {
   const lastDay = `${year}-12-31`;
   const today = now.toISOString().slice(0, 10);
-  const rows = input.filter((r) => r.date_published?.startsWith(`${year}-`));
+  // A CVE matched to no tracked product appears in no count on the site, as
+  // /methodology says. Including it here would put this total above the homepage's.
+  const rows = input.filter(
+    (r) => r.date_published?.startsWith(`${year}-`) && groupOf(r) !== null,
+  );
 
   const newGroups = <T>(make: () => T) =>
     Object.fromEntries(RECAP_GROUPS.map((g) => [g.key, make()])) as Record<RecapGroup, T>;
@@ -120,7 +124,6 @@ export function buildRecap(year: number, input: readonly RecapInput[], now: Date
     month: i + 1,
     total: 0,
     groups: newGroups(() => 0),
-    other: 0,
   }));
   const days = new Map<string, number>();
   const discovery = emptySplit();
@@ -135,11 +138,10 @@ export function buildRecap(year: number, input: readonly RecapInput[], now: Date
 
   for (const row of rows) {
     const date = row.date_published!.slice(0, 10);
-    const group = groupOf(row);
+    const group = groupOf(row)!;
     const month = months[Number(date.slice(5, 7)) - 1];
     month.total += 1;
-    if (group) month.groups[group] += 1;
-    else month.other += 1;
+    month.groups[group] += 1;
 
     days.set(date, (days.get(date) ?? 0) + 1);
     if (new Date(`${date}T00:00:00Z`).getUTCDay() === 3) wednesdays += 1;
@@ -147,12 +149,12 @@ export function buildRecap(year: number, input: readonly RecapInput[], now: Date
     if (row.is_bundle === 1) bundled += 1;
 
     countDiscovery(discovery, row.discovery);
-    if (group) countDiscovery(byGroup[group], row.discovery);
+    countDiscovery(byGroup[group], row.discovery);
 
     if (creditsAi(row.credit_text)) {
       aiCredited.total += 1;
       if (/mythos/i.test(row.credit_text!)) aiCredited.mythos += 1;
-      if (group) aiCredited.byGroup[group] = (aiCredited.byGroup[group] ?? 0) + 1;
+      aiCredited.byGroup[group] = (aiCredited.byGroup[group] ?? 0) + 1;
     }
 
     // Listings after 31 December belong to next year's story, and counting them

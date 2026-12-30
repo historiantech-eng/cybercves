@@ -40,14 +40,24 @@ describe('buildRecap', () => {
     expect(recap.asOf).toBe('2026-12-31');
   });
 
-  it('makes every month add up, including rows with no tracked product', () => {
+  it('leaves CVEs with no tracked product out of every figure', () => {
     const recap = buildRecap(2026, [
       row({}),
       row({ vendors: 'cisco', products: 'splunk-soar' }),
-      row({ vendors: null, products: null, date_published: '2026-01-02T00:00:00Z' }),
+      row({
+        vendors: null,
+        products: null,
+        severity: 'CRITICAL',
+        discovery: 'INTERNAL',
+        kev_added: '2026-02-01',
+        date_published: '2026-01-02T00:00:00Z',
+      }),
     ], JAN);
+    expect(recap).toMatchObject({ total: 2, critical: 0, exploited: 0 });
+    expect(recap.discovery).toMatchObject({ total: 2, internal: 0 });
+    expect(recap.months[0].total).toBe(0);
     for (const m of recap.months) {
-      expect(Object.values(m.groups).reduce((a, b) => a + b, 0) + m.other).toBe(m.total);
+      expect(Object.values(m.groups).reduce((a, b) => a + b, 0)).toBe(m.total);
     }
     expect(recap.months.reduce((a, m) => a + m.total, 0)).toBe(recap.total);
   });
