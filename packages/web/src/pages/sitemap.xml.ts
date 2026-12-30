@@ -16,6 +16,7 @@ export const GET: APIRoute = async () => {
     { loc: '/vendors', priority: '0.9', changefreq: 'daily' },
     { loc: '/categories', priority: '0.9', changefreq: 'daily' },
     { loc: '/kev', priority: '0.9', changefreq: 'daily' },
+    { loc: '/2026', priority: '0.8', changefreq: 'monthly' },
     { loc: '/compare', priority: '0.7', changefreq: 'daily' },
     { loc: '/priority', priority: '0.8', changefreq: 'daily' },
     { loc: '/check', priority: '0.8', changefreq: 'daily' },

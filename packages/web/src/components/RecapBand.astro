@@ -1,0 +1,87 @@
+---
+import { NOW } from '../lib/data';
+import { loadRecap } from '../lib/recap-data';
+import { growth } from '../lib/recap';
+import { RECAP_LAST_DAY, recapYear } from '../lib/new-year';
+
+/**
+ * The temporary homepage band: 1–15 January, linking to the permanent recap.
+ *
+ * Emitted from late December so it is already in the page at midnight, then
+ * shown or hidden by the reader's clock. The build alone would be up to three
+ * hours late at both ends. `?recap=preview` shows it regardless of the date.
+ */
+const inWindow = recapYear(NOW);
+const lateDecember = NOW.getUTCMonth() === 11 && NOW.getUTCDate() >= 30;
+const year = inWindow ?? (lateDecember ? NOW.getUTCFullYear() : null);
+const recap = year ? await loadRecap(year) : null;
+const previous = year && recap ? await loadRecap(year - 1) : null;
+const change = recap && previous ? growth(recap.total, previous.total) : null;
+
+const from = year ? Date.UTC(year + 1, 0, 1) : 0;
+const until = year ? Date.UTC(year + 1, 0, RECAP_LAST_DAY + 1) : 0;
+---
+
+{
+  recap && (
+    <section
+      class="card recap-band"
+      aria-labelledby="recap-band-title"
+      data-recap-band
+      data-from={from}
+      data-until={until}
+      hidden={inWindow === null}
+    >
+      <div class="section-head">
+        <div>
+          <h2 id="recap-band-title">{recap.year} in review</h2>
+          <p>
+            {recap.year} closed at {recap.total.toLocaleString()} CVEs. The {recap.year + 1} count
+            below started from zero on January 1.
+          </p>
+        </div>
+        <a class="recap-band-link" href={`/${recap.year}`}>
+          See the full recap →
+        </a>
+      </div>
+      <div class="stat-row">
+        <div>
+          <div class="stat-label">CVEs published</div>
+          <div class="stat-value">{recap.total.toLocaleString()}</div>
+          {change !== null && (
+            <div class="small muted">
+              {change >= 0 ? '+' : ''}
+              {change}% on {recap.year - 1}
+            </div>
+          )}
+        </div>
+        <div>
+          <div class="stat-label">Rated critical</div>
+          <div class="stat-value">{recap.critical.toLocaleString()}</div>
+          {previous && (
+            <div class="small muted">
+              {previous.critical.toLocaleString()} in {previous.year}
+            </div>
+          )}
+        </div>
+        <div>
+          <div class="stat-label">Known exploited</div>
+          <div class="stat-value">{recap.exploited.toLocaleString()}</div>
+          <div class="small muted">
+            in all products · <a href={`/${recap.year}#patch`}>are yours patched?</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  const band = document.querySelector<HTMLElement>('[data-recap-band]');
+  if (band) {
+    const now = Date.now();
+    const preview = new URLSearchParams(location.search).get('recap') === 'preview';
+    band.hidden =
+      !preview && (now < Number(band.dataset.from) || now >= Number(band.dataset.until));
+  }
+</script>

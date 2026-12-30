@@ -22,6 +22,7 @@
     "verify": "npm run verify -w @cybercves/ingest --",
     "push:d1": "npm run push:d1 -w @cybercves/ingest --",
     "build:web": "npm run build -w @cybercves/web",
+    "recap:freeze": "npm run recap:freeze -w @cybercves/web --",
     "deploy": "npm run deploy -w @cybercves/worker",
     "discovery": "npm run discovery -w @cybercves/ingest --",
     "discovery:apply": "npm run discovery:apply -w @cybercves/ingest --",

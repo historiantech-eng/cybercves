@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CURRENT_YEAR, db } from '../lib/data';
+import { DEFAULT_YEAR, db } from '../lib/data';
 import { aggregateBy, countCves } from '../lib/kev-timing';
 import {
   EXPOSURE_LABELS,
@@ -41,7 +41,7 @@ const kevMedianSentence =
       ` ordering between them is not a finding.`
     : 'With so few observations, any ordering between vendors is not a finding.';
 
-const brandShare = repo ? await repo.getAcquiredBrandShare(CURRENT_YEAR) : [];
+const brandShare = repo ? await repo.getAcquiredBrandShare(DEFAULT_YEAR) : [];
 const topBrand = brandShare[0] ?? null;
 ---
 
@@ -514,7 +514,7 @@ const topBrand = brandShare[0] ?? null;
                 It can move a vendor's total a long way: {topBrand.brand} accounts for{' '}
                 {topBrand.brand_count.toLocaleString()} of {topBrand.vendor_name}'s{' '}
                 {topBrand.vendor_count.toLocaleString()} security-product CVEs published in{' '}
-                {CURRENT_YEAR}. A comparison of {topBrand.vendor_name} over time is partly a
+                {DEFAULT_YEAR}. A comparison of {topBrand.vendor_name} over time is partly a
                 comparison of what it owned.
               </>
             )

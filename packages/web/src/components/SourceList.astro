@@ -1,0 +1,10 @@
+---
+import type { Source } from '../data/recap-notes-2026';
+
+interface Props {
+  sources: Source[];
+}
+const { sources } = Astro.props;
+---
+
+{sources.length > 0 && <Fragment>Sources: {sources.map((s, i) => <Fragment>{i > 0 && ', '}<a href={s.href}>{s.label}</a></Fragment>)}</Fragment>}
