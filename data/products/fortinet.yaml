@@ -229,3 +229,30 @@ products:
     categorySlug: routing-switching
     aliases: [FortiAP, FortiAP-U, FortiAP-W2]
     patterns: ['^fortiap']
+
+  # --- added from the review queue, 2026 year-end audit ---
+
+  - slug: fortinet-fortiwlc
+    name: FortiWLC
+    categorySlug: routing-switching
+    aliases: [FortiWLC]
+    patterns: ['^fortiwlc']
+
+  - slug: fortinet-fortiwlm
+    name: FortiWLM
+    # The management console for FortiWLC controllers, not a controller itself.
+    categorySlug: network-management
+    aliases: [FortiWLM]
+    patterns: ['^fortiwlm']
+
+  - slug: fortinet-fortiwan
+    name: FortiWAN
+    categorySlug: routing-switching
+    aliases: [FortiWAN]
+    patterns: ['^fortiwan']
+
+  - slug: fortinet-fortimonitor
+    name: FortiMonitor
+    categorySlug: network-management
+    aliases: [FortiMonitor, FortiMonitorOnSight]
+    patterns: ['^fortimonitor']

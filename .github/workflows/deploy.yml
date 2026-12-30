@@ -68,8 +68,10 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Sparse checkout: only the years we track. `--from` below must match, or
-      # the runner spends its disk and time on years nothing reads.
+      # Sparse checkout, by ID year. `--from` below is a PUBLICATION year, and an
+      # ID can be published years after it was reserved, so this starts earlier.
+      # The first year here must match FIRST_ID_YEAR in ingest/src/pipeline.ts;
+      # the backfill warns if a directory it needs is missing.
       #
       # Cloned to an absolute path, and passed as one. `npm run -w` executes with
       # cwd inside packages/ingest, so `--clone ../cvelistV5` resolves to
@@ -80,7 +82,7 @@ jobs:
           git clone --depth 1 --filter=blob:none --sparse \
             https://github.com/CVEProject/cvelistV5.git "$RUNNER_TEMP/cvelistV5"
           cd "$RUNNER_TEMP/cvelistV5"
-          git sparse-checkout set $(for y in $(seq 2024 $(date -u +%Y)); do echo -n "cves/$y "; done)
+          git sparse-checkout set $(for y in $(seq 2015 $(date -u +%Y)); do echo -n "cves/$y "; done)
 
       # Cisco's openVuln credentials are optional: without them the Cisco
       # advisory step logs "skipped" and everything else builds as before. A

@@ -499,6 +499,21 @@ describe('site queries', () => {
     expect(snapshot.latest[0]?.cve_id).toBe('CVE-2025-32756');
   });
 
+  it('leaves CVEs attributed to no product out of every headline figure', async () => {
+    // Held for the review queue, but counted nowhere: /methodology says so, and
+    // the headline must not exceed what the vendor breakdown can account for.
+    await ingest('CVE-2025-32756');
+    const now = new Date('2025-05-13T23:00:00Z');
+    const before = await repo.getLiveSnapshot(2025, now);
+    await db.run("DELETE FROM cve_product WHERE cve_id = 'CVE-2025-32756'");
+    const after = await repo.getLiveSnapshot(2025, now);
+    const pace = await repo.getYearOverYearPace(2025, now);
+
+    expect(before.total).toBe(1);
+    expect(after).toMatchObject({ total: 0, addedToday: 0, byVendor: [], latest: [] });
+    expect(pace.current).toBe(0);
+  });
+
   it('counts a multi-product CVE once per vendor, not once per product', async () => {
     await ingest('CVE-2025-32756');
     const snapshot = await repo.getLiveSnapshot(2025, new Date('2025-06-01T00:00:00Z'));

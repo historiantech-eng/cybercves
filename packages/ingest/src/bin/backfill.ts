@@ -6,13 +6,16 @@ import { migrate } from '@cybercves/db/migrate';
 import { fetchKev } from '../sources/kev.js';
 import { fetchEpss } from '../sources/epss.js';
 import { refreshEpssHistory } from '../epss-history.js';
-import { ingestRecords } from '../pipeline.js';
+import { FIRST_ID_YEAR, ingestRecords } from '../pipeline.js';
 import { describeCiscoOutcome, enrichCiscoAdvisories, openVulnCredentialsFrom } from '../cisco-advisories.js';
 import { loadConfig } from '../node/config-loader.js';
 import { inspectClone, streamRecords } from '../node/local-clone.js';
 
 /**
  * Historical backfill, 2016-present by default.
+ *
+ * `--from` is the first PUBLICATION year to keep. Older ID directories are read
+ * too, because an ID can be published years after it was reserved.
  *
  * Run on a machine with disk and time (the R630 is ideal) against a shallow
  * clone of the CVE List:
@@ -50,6 +53,7 @@ if (values.help || !values.clone) {
 
 const fromYear = Number.parseInt(values.from, 10);
 const toYear = Number.parseInt(values.to, 10);
+const fromIdYear = Math.min(fromYear, FIRST_ID_YEAR);
 
 const driver = new NodeSqliteDriver(values.db);
 const repo = new Repository(driver);
@@ -63,19 +67,32 @@ try {
   const config = loadConfig();
   await repo.syncTaxonomy(config.categories, config.vendors, config.products);
 
-  const stats = inspectClone(values.clone, fromYear, toYear);
+  const stats = inspectClone(values.clone, fromIdYear, toYear);
   console.log(
-    `backfill ${fromYear}-${toYear}: ${stats.fileCount.toLocaleString()} records across ` +
-      `${stats.years.length} year(s)`,
+    `backfill of CVEs published ${fromYear}-${toYear}: reading ` +
+      `${stats.fileCount.toLocaleString()} records across ${stats.years.length} ID year(s)`,
   );
+  // A sparse checkout that lacks the older directories still "works", and
+  // quietly undercounts. Say so rather than letting the totals look complete.
+  const missing: number[] = [];
+  for (let y = fromIdYear; y <= toYear; y++) if (!stats.years.includes(y)) missing.push(y);
+  if (missing.length) {
+    console.warn(
+      `  ! the clone has no cves/ directory for ${missing.join(', ')} — CVEs with those IDs ` +
+        `published since ${fromYear} will be missing from every count`,
+    );
+  }
 
-  const totals = { inserted: 0, updated: 0, skipped: 0, processed: 0, unmatched: 0, rejected: 0 };
+  const totals = {
+    inserted: 0, updated: 0, skipped: 0, processed: 0, unmatched: 0, rejected: 0, outOfRange: 0,
+  };
   let seen = 0;
 
-  for (const { year, records } of streamRecords(values.clone, fromYear, toYear)) {
+  for (const { year, records } of streamRecords(values.clone, fromIdYear, toYear)) {
     const summary = await ingestRecords(repo, config.resolver, records, {
       reresolve: values.reresolve,
       fullVersions: true,
+      fromYear,
     });
     totals.inserted += summary.inserted;
     totals.updated += summary.updated;
@@ -83,6 +100,7 @@ try {
     totals.processed += summary.processed;
     totals.unmatched += summary.unmatched;
     totals.rejected += summary.rejected;
+    totals.outOfRange += summary.outOfRange;
     seen += records.length;
 
     const pct = ((seen / Math.max(stats.fileCount, 1)) * 100).toFixed(1);
@@ -96,7 +114,8 @@ try {
   console.log(
     `stored: ${totals.inserted.toLocaleString()} new, ${totals.updated.toLocaleString()} updated, ` +
       `${totals.unmatched.toLocaleString()} skipped as not-ours, ` +
-      `${totals.rejected.toLocaleString()} withdrawn`,
+      `${totals.rejected.toLocaleString()} withdrawn, ` +
+      `${totals.outOfRange.toLocaleString()} published before ${fromYear}`,
   );
 
   if (!values['skip-enrich']) {

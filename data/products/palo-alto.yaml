@@ -177,6 +177,22 @@ products:
     aliases: [Chronosphere, Chronosphere Chronocollector, Chronocollector]
     patterns: ['^chrono(sphere|collector)\b']
 
+  # Idira is what Palo Alto now calls the CyberArk line. Since December 2026 it
+  # files these with "Palo Alto Networks" in vendor[], not "CyberArk", so the
+  # brand-scoped CyberArk block below can never see them. The Idira prefix keeps
+  # these patterns off every other Palo Alto product.
+  - slug: palo-alto-idira-pam
+    name: Idira PAM (formerly CyberArk)
+    categorySlug: identity
+    aliases: [Idira PAM Self-Hosted]
+    patterns: ['^idira pam\b']
+
+  - slug: palo-alto-idira-secrets-manager
+    name: Idira Secrets Manager (formerly CyberArk Conjur)
+    categorySlug: identity
+    aliases: [Idira Secrets Manager, Idira Secrets Manager (Self-Hosted)]
+    patterns: ['^idira secrets manager\b']
+
   # --- CyberArk, acquired 2026 (see the vendor aliases in vendors/palo-alto.yaml) ---
   #
   # `brand: CyberArk` scopes this block: an affected entry whose vendor reads

@@ -115,7 +115,7 @@ years you need — the full history is far larger:
 cd ..                       # alongside the repo, not inside it
 git clone --depth 1 --filter=blob:none --sparse https://github.com/CVEProject/cvelistV5.git
 cd cvelistV5
-git sparse-checkout set cves/2016 cves/2017 cves/2018 cves/2019 cves/2020 \
+git sparse-checkout set cves/2015 cves/2016 cves/2017 cves/2018 cves/2019 cves/2020 \
                         cves/2021 cves/2022 cves/2023 cves/2024 cves/2025 cves/2026
 cd ../cybercves
 

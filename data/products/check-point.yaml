@@ -87,8 +87,11 @@ products:
       - Quantum Scalable Chassis
       - ClusterXL
       - Security Gateway
+      - Scalable Platforms (ElasticXL, Maestro, Chassis)
     patterns:
       - '^(check point )?quantum\b'
+      - '^scalable platforms?\b'
+      - '^elasticxl\b'
       - '^clusterxl\b'
       - '^(check point )?security gateways?\b'
 

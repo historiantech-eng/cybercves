@@ -22,6 +22,15 @@ import type { SqlDriver, SqlValue, Statement } from './driver.js';
 const json = (value: unknown): string => JSON.stringify(value);
 
 /**
+ * True for a CVE that resolved to at least one tracked product.
+ *
+ * Expects the cve table aliased as `c`. Records without one are kept, for the
+ * review queue and their own API page, but they appear in no count.
+ */
+const ATTRIBUTED_SQL =
+  'EXISTS (SELECT 1 FROM cve_product cp WHERE cp.cve_id = c.cve_id)';
+
+/**
  * The risk formula, in SQL, written exactly once.
  *
  * It mirrors `cveRisk()` in @cybercves/core — severity weight, escalated 4x for
@@ -786,14 +795,20 @@ export class Repository {
   async getLiveSnapshot(year: number, now = new Date()) {
     const todayStart = `${now.toISOString().slice(0, 10)}T00:00:00.000Z`;
 
+    // ATTRIBUTED_SQL on every figure here. A vendor acting as CNA for an
+    // unrelated company's product leaves us holding a record that belongs to
+    // none of our vendors; counting it made the headline larger than the sum of
+    // the vendors beside it, and contradicted /methodology.
     const total = await this.#db.first<{ n: number }>(
-      'SELECT COUNT(*) AS n FROM cve WHERE published_year = ? AND state = ?',
-      [year, 'PUBLISHED'],
+      `SELECT COUNT(*) AS n FROM cve c
+       WHERE c.published_year = ? AND c.state = 'PUBLISHED' AND ${ATTRIBUTED_SQL}`,
+      [year],
     );
 
     const today = await this.#db.first<{ n: number }>(
-      'SELECT COUNT(*) AS n FROM cve WHERE date_published >= ? AND state = ?',
-      [todayStart, 'PUBLISHED'],
+      `SELECT COUNT(*) AS n FROM cve c
+       WHERE c.date_published >= ? AND c.state = 'PUBLISHED' AND ${ATTRIBUTED_SQL}`,
+      [todayStart],
     );
 
     // DISTINCT because one CVE can affect several products from the same vendor;
@@ -818,7 +833,7 @@ export class Repository {
       `SELECT c.cve_id, c.date_published, c.cvss_severity,
               (SELECT cp.vendor_slug FROM cve_product cp WHERE cp.cve_id = c.cve_id LIMIT 1) AS vendor_slug
        FROM cve c
-       WHERE c.state = 'PUBLISHED' AND c.date_published IS NOT NULL
+       WHERE c.state = 'PUBLISHED' AND c.date_published IS NOT NULL AND ${ATTRIBUTED_SQL}
        ORDER BY c.date_published DESC
        LIMIT 10`,
     );
@@ -986,13 +1001,15 @@ export class Repository {
   async getYearOverYearPace(year: number, now = new Date()) {
     const monthDay = now.toISOString().slice(4, 10); // '-MM-DD'
     const current = await this.#db.first<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM cve
-       WHERE published_year = ? AND state = 'PUBLISHED' AND substr(date_published, 5, 6) <= ?`,
+      `SELECT COUNT(*) AS n FROM cve c
+       WHERE c.published_year = ? AND c.state = 'PUBLISHED'
+         AND substr(c.date_published, 5, 6) <= ? AND ${ATTRIBUTED_SQL}`,
       [year, monthDay],
     );
     const previous = await this.#db.first<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM cve
-       WHERE published_year = ? AND state = 'PUBLISHED' AND substr(date_published, 5, 6) <= ?`,
+      `SELECT COUNT(*) AS n FROM cve c
+       WHERE c.published_year = ? AND c.state = 'PUBLISHED'
+         AND substr(c.date_published, 5, 6) <= ? AND ${ATTRIBUTED_SQL}`,
       [year - 1, monthDay],
     );
     return { year, current: current?.n ?? 0, previousYearToDate: previous?.n ?? 0 };

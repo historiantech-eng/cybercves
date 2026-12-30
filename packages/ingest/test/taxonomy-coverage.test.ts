@@ -369,3 +369,41 @@ describe('reviewed not-affected corrections', () => {
     expect(slugs('CVE-2026-00001')).toEqual(['fortinet-fortios', 'fortinet-fortiweb']);
   });
 });
+
+/**
+ * Names that sat in the review queue until the 2026 year-end audit. Each is a
+ * tracked vendor's own product, so each was missing from that vendor's count.
+ */
+describe('names mapped in the 2026 year-end audit', () => {
+  it.each([
+    ['cisco', 'Cisco License On-Prem', 'cisco-ssm-on-prem'],
+    ['cisco', 'Cisco Open Source Snort3', 'cisco-snort'],
+    ['cisco', 'Jabber for Android', 'cisco-jabber'],
+    ['cisco', 'Cisco Industrial Network Director', 'cisco-industrial-network-director'],
+    ['palo-alto', 'Idira PAM Self-Hosted', 'palo-alto-idira-pam'],
+    ['palo-alto', 'Idira Secrets Manager (Self-Hosted)', 'palo-alto-idira-secrets-manager'],
+    ['fortinet', 'FortiMonitorOnSight', 'fortinet-fortimonitor'],
+    ['fortinet', 'FortiWLC', 'fortinet-fortiwlc'],
+    ['fortinet', 'FortiWLM', 'fortinet-fortiwlm'],
+    ['fortinet', 'FortiWAN', 'fortinet-fortiwan'],
+    [
+      'check-point',
+      'Scalable Platforms (ElasticXL, Maestro, Chassis)',
+      'check-point-quantum-gateway',
+    ],
+  ])('%s: %s', (vendor, raw, slug) => {
+    expect(resolver.resolveProductName(vendor, raw)).toBe(slug);
+  });
+
+  it('finds Idira products filed under the Palo Alto vendor name', () => {
+    expect(
+      resolver.resolveProductName('palo-alto', 'Idira PAM Self-Hosted', 'Palo Alto Networks'),
+    ).toBe('palo-alto-idira-pam');
+  });
+
+  it("leaves another company's product unattributed", () => {
+    for (const raw of ['X6000R', 'Employee Access Center', 'MV-90 xi']) {
+      expect(resolver.resolveProductName('palo-alto', raw)).toBeNull();
+    }
+  });
+});

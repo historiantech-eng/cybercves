@@ -5,7 +5,7 @@ import type { CveRecord } from '@cybercves/core';
 import { Repository } from '@cybercves/db';
 import { NodeSqliteDriver } from '@cybercves/db/drivers/node';
 import { migrate } from '@cybercves/db/migrate';
-import { FIRST_TRACKED_YEAR, ingestRecords } from '../src/pipeline.js';
+import { FIRST_TRACKED_YEAR, ingestRecords, recordYear } from '../src/pipeline.js';
 import { loadConfig } from '../src/node/config-loader.js';
 
 const config = loadConfig();
@@ -60,12 +60,13 @@ describe('ingestRecords', () => {
     expect(await db.all('SELECT cve_id FROM cve')).toHaveLength(0);
   });
 
-  it('skips CVE IDs older than fromYear', async () => {
-    // The delta feed carries old IDs that were revised upstream. The deploy's
-    // backfill never reads those years, so storing them in D1 only creates rows
-    // the next push deletes — and four of them tripped push:d1's shrink guard.
+  it('skips CVEs published before fromYear', async () => {
+    // The delta feed carries old CVEs that were revised upstream. The deploy's
+    // backfill drops them too, so storing them in D1 only creates rows the next
+    // push deletes — and four of them tripped push:d1's shrink guard.
     const old = fixture('CVE-2025-32756');
     old.cveMetadata.cveId = 'CVE-2023-20178';
+    old.cveMetadata.datePublished = '2023-06-28T00:00:00.000Z';
 
     const summary = await ingestRecords(repo, config.resolver, [old, fixture('CVE-2025-32756')], {
       fromYear: FIRST_TRACKED_YEAR,
@@ -73,6 +74,26 @@ describe('ingestRecords', () => {
     expect(summary.outOfRange).toBe(1);
     expect(summary.inserted).toBe(1);
     expect(await db.all('SELECT cve_id FROM cve')).toEqual([{ cve_id: 'CVE-2025-32756' }]);
+  });
+
+  it('keeps an old ID that was published inside the tracked range', async () => {
+    // Fortinet published CVE-2019-15706 in March 2025. Scoping by ID year left
+    // it, and 180 others, out of the year they were actually disclosed.
+    const late = fixture('CVE-2025-32756');
+    late.cveMetadata.cveId = 'CVE-2019-15706';
+
+    const summary = await ingestRecords(repo, config.resolver, [late], {
+      fromYear: FIRST_TRACKED_YEAR,
+    });
+    expect(summary.outOfRange).toBe(0);
+    expect(summary.inserted).toBe(1);
+    expect(await db.first('SELECT published_year FROM cve')).toEqual({ published_year: 2025 });
+  });
+
+  it('falls back to the ID year when a record carries no publication date', async () => {
+    const undated = fixture('CVE-2025-32756');
+    delete undated.cveMetadata.datePublished;
+    expect(recordYear(undated)).toBe(2025);
   });
 
   it('keeps a CVE whose vendor matched even when no product could be mapped', async () => {

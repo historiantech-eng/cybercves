@@ -65,11 +65,12 @@ perfectly healthy. `--force` overrides. Note that `npm run sync` cannot repair a
 that is days behind: the delta feed carries only very recent changes, so the fix is a
 `backfill` from a CVE List clone.
 
-The backfill needs a local clone of the CVE List. Sparse-checkout only the years you track:
+The backfill needs a local clone of the CVE List. Sparse-checkout ID years from 2015: `--from`
+selects by publication date, and an ID can be published years after it was reserved.
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/CVEProject/cvelistV5.git
-cd cvelistV5 && git sparse-checkout set cves/2024 cves/2025 cves/2026
+cd cvelistV5 && git sparse-checkout set $(for y in $(seq 2015 $(date -u +%Y)); do echo "cves/$y"; done)
 ```
 
 ## Architecture
