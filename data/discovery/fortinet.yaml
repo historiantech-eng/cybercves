@@ -24,7 +24,7 @@
 #            cna-source            — the CVE record's own field
 
 vendor: fortinet
-generated: 2026-12-31T00:00:18.618Z
+generated: 2026-12-31T07:04:21.900Z
 cves:
   CVE-2019-15706:
     discovery: EXTERNAL
@@ -47,6 +47,11 @@ cves:
     advisory: FG-IR-19-037
     credit: Fortinet is pleased to thank James Renken from the Internet Security Research Group and
       Florian Thiele for bringing this issue to our attention under responsible disclosure.
+  CVE-2020-12820:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-083
+    credit: External
   CVE-2020-15934:
     discovery: EXTERNAL
     source: psirt-field
@@ -72,6 +77,11 @@ cves:
     source: psirt-field
     advisory: FG-IR-20-137
     credit: Internal
+  CVE-2021-26093:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-21-002
+    credit: External
   CVE-2021-26102:
     discovery: EXTERNAL
     source: psirt-field
@@ -102,15 +112,50 @@ cves:
     source: psirt-field
     advisory: FG-IR-23-494
     credit: External
+  CVE-2022-27486:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-22-047
+    credit: Internal
   CVE-2022-29059:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-22-140
     credit: Internal
+  CVE-2022-45856:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-22-230
+    credit: External
+  CVE-2022-45862:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-22-445
+    credit: Internal
   CVE-2023-25610:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-23-001
+    credit: Internal
+  CVE-2023-26211:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-088
+    credit: Internal
+  CVE-2023-29179:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-125
+    credit: Internal
+  CVE-2023-29180:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-111
+    credit: Internal
+  CVE-2023-29181:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-119
     credit: Internal
   CVE-2023-29184:
     discovery: EXTERNAL
@@ -126,6 +171,21 @@ cves:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-21-023
+    credit: Internal
+  CVE-2023-34990:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-144
+    credit: External
+  CVE-2023-36554:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-103
+    credit: Internal
+  CVE-2023-36640:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-137
     credit: Internal
   CVE-2023-37930:
     discovery: INTERNAL
@@ -157,6 +217,11 @@ cves:
     source: psirt-field
     advisory: FG-IR-23-085
     credit: Internal
+  CVE-2023-40720:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-282
+    credit: Internal
   CVE-2023-40721:
     discovery: EXTERNAL
     source: psirt-field
@@ -166,6 +231,16 @@ cves:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-23-117
+    credit: Internal
+  CVE-2023-41677:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-493
+    credit: Internal
+  CVE-2023-41842:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-304
     credit: Internal
   CVE-2023-42784:
     discovery: EXTERNAL
@@ -182,31 +257,121 @@ cves:
     source: psirt-field
     advisory: FG-IR-23-293
     credit: External
+  CVE-2023-42789:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-328
+    credit: Internal
+  CVE-2023-42790:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-328
+    credit: Internal
+  CVE-2023-42791:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-189
+    credit: External
+  CVE-2023-44247:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-195
+    credit: Internal
+  CVE-2023-44254:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-204
+    credit: External
+  CVE-2023-44255:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-267
+    credit: External
+  CVE-2023-45583:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-137
+    credit: Internal
   CVE-2023-45584:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-23-209
     credit: Internal
+  CVE-2023-45586:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-225
+    credit: External
   CVE-2023-45588:
     discovery: EXTERNAL
     source: psirt-field
     advisory: FG-IR-23-345
     credit: External
+  CVE-2023-45590:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-087
+    credit: External
+  CVE-2023-46714:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-415
+    credit: Internal
   CVE-2023-46715:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-23-407
     credit: Internal
+  CVE-2023-46717:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-424
+    credit: External
   CVE-2023-46718:
     discovery: EXTERNAL
     source: psirt-field
     advisory: FG-IR-23-354
     credit: External
+  CVE-2023-46720:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-356
+    credit: Internal
+  CVE-2023-47534:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-390
+    credit: Internal
   CVE-2023-47539:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-23-439
     credit: Internal
+  CVE-2023-47540:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-411
+    credit: Internal
+  CVE-2023-47541:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-416
+    credit: Internal
+  CVE-2023-47542:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-419
+    credit: External
+  CVE-2023-47543:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-448
+    credit: Internal
+  CVE-2023-48784:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-413
+    credit: External
   CVE-2023-48785:
     discovery: EXTERNAL
     source: psirt-field
@@ -216,6 +381,16 @@ cves:
     discovery: INTERNAL
     source: psirt-field
     advisory: FG-IR-23-342
+    credit: Internal
+  CVE-2023-48788:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-24-007
+    credit: Internal
+  CVE-2023-48789:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-406
     credit: Internal
   CVE-2023-48790:
     discovery: INTERNAL
@@ -227,6 +402,26 @@ cves:
     source: psirt-field
     advisory: FG-IR-23-475
     credit: External
+  CVE-2023-50178:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-22-298
+    credit: Internal
+  CVE-2023-50179:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-480
+    credit: Internal
+  CVE-2023-50180:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-433
+    credit: Internal
+  CVE-2023-50181:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-469
+    credit: Internal
   CVE-2024-21753:
     discovery: INTERNAL
     source: psirt-field
@@ -2916,6 +3111,11 @@ unresolved:
     lastChecked: 2026-12-31T00:00:18.618Z
     attempts: 1
 unavailable:
+  CVE-2023-23775:
+    advisory: FG-IR-22-448
+    firstSeen: 2026-12-31T07:04:21.900Z
+    lastChecked: 2026-12-31T07:04:21.900Z
+    attempts: 1
   CVE-2025-46773:
     advisory: FG-IR-25-246
     firstSeen: 2026-10-21T17:22:17.576Z
