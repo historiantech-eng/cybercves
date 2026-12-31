@@ -29,7 +29,6 @@ const share = (d: DiscoverySplit) => pct(d.internal, d.internal + d.outside);
 // The rise, split by who found the bugs.
 const extra = recap && previous ? recap.total - previous.total : 0;
 const extraInternal = recap && previous ? recap.discovery.internal - previous.discovery.internal : 0;
-const untracked = recap ? recap.months.reduce((sum, m) => sum + m.other, 0) : 0;
 
 const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) => ({
   ...k,
@@ -106,10 +105,6 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
                 {g.label}
               </li>
             ))}
-            <li>
-              <span class="recap-key" style="background: var(--status-unknown)" aria-hidden="true" />
-              No tracked product
-            </li>
           </ul>
           <div class="recap-chart" role="group" aria-label={`CVEs per month in ${YEAR}`}>
             {recap.months.map((m) => (
@@ -121,9 +116,6 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
               >
                 <span class="recap-total">{m.total}</span>
                 <div class="recap-stack" style={`height: ${(m.total / peak) * 100}%`}>
-                  {m.other > 0 && (
-                    <span class="recap-seg" style={`flex-grow: ${m.other}; background: var(--status-unknown)`} />
-                  )}
                   {RECAP_GROUPS.map((g, i) => ({ g, i })).reverse().map(({ g, i }) =>
                     m.groups[g.key] > 0 ? (
                       <span class="recap-seg" style={`flex-grow: ${m.groups[g.key]}; background: var(--cat-${i + 1})`} />
@@ -139,7 +131,6 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
                       {g.label}: {m.groups[g.key]}
                     </span>
                   ))}
-                  {m.other > 0 && <span>No tracked product: {m.other}</span>}
                 </div>
               </div>
             ))}
@@ -152,7 +143,6 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
                   <tr>
                     <th scope="col">Month</th>
                     {RECAP_GROUPS.map((g) => <th scope="col" class="num">{g.label}</th>)}
-                    <th scope="col" class="num">No tracked product</th>
                     <th scope="col" class="num">Total</th>
                   </tr>
                 </thead>
@@ -161,7 +151,6 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
                     <tr>
                       <td>{FULL_MONTHS[m.month - 1]}</td>
                       {RECAP_GROUPS.map((g) => <td class="num">{m.groups[g.key]}</td>)}
-                      <td class="num">{m.other}</td>
                       <td class="num">{m.total}</td>
                     </tr>
                   ))}
@@ -317,8 +306,8 @@ const kevRows = (recap?.kev ?? []).filter((k) => k.products.length > 0).map((k) 
           <h2>How to read these numbers</h2>
           <p class="muted">
             We count CVEs by the date their record was published, which can be a day after the
-            vendor’s advisory. The total includes {untracked} CVEs these vendors published that we could
-            not match to a product we track, some of them in other companies’ software. Acquired brands count under
+            vendor’s advisory. As on the rest of the site, a CVE we could not match to a
+            product we track is not counted. Acquired brands count under
             their owner, so Splunk counts as Cisco and FortiSIEM as Fortinet. A higher count does not mean a less secure vendor: portfolios differ
             in size, and so do disclosure habits. Who found each bug comes from the vendor, and we
             cannot check it independently. See the <a href="/methodology">methodology</a>, or{' '}
