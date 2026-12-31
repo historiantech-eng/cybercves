@@ -24,14 +24,204 @@
 #            cna-source            — the CVE record's own field
 
 vendor: fortinet
-generated: 2026-12-30T09:34:14.646Z
+generated: 2026-12-31T00:00:18.618Z
 cves:
+  CVE-2019-15706:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-19-223
+    credit: External
+  CVE-2019-16149:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-19-072
+    credit: External
+  CVE-2019-17659:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-19-296
+    credit: External
   CVE-2019-5591:
     discovery: EXTERNAL
     source: psirt-field
     advisory: FG-IR-19-037
     credit: Fortinet is pleased to thank James Renken from the Internet Security Research Group and
       Florian Thiele for bringing this issue to our attention under responsible disclosure.
+  CVE-2020-15934:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-110
+    credit: External
+  CVE-2020-29010:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-103
+    credit: Internal
+  CVE-2020-9295:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-037
+    credit: External
+  CVE-2021-22126:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-147
+    credit: Internal
+  CVE-2021-26087:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-137
+    credit: Internal
+  CVE-2021-26102:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-21-048
+    credit: External
+  CVE-2021-26105:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-234
+    credit: Internal
+  CVE-2021-26115:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-21-069
+    credit: External
+  CVE-2021-32584:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-20-138
+    credit: Internal
+  CVE-2021-32589:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-21-067
+    credit: External
+  CVE-2022-23439:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-494
+    credit: External
+  CVE-2022-29059:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-22-140
+    credit: Internal
+  CVE-2023-25610:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-001
+    credit: Internal
+  CVE-2023-29184:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-008
+    credit: External
+  CVE-2023-33300:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-096
+    credit: External
+  CVE-2023-33302:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-21-023
+    credit: Internal
+  CVE-2023-37930:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-165
+    credit: Internal
+  CVE-2023-37931:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-220
+    credit: Internal
+  CVE-2023-37933:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-216
+    credit: Internal
+  CVE-2023-37936:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-260
+    credit: Internal
+  CVE-2023-37937:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-258
+    credit: Internal
+  CVE-2023-40714:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-085
+    credit: Internal
+  CVE-2023-40721:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-261
+    credit: External
+  CVE-2023-40723:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-117
+    credit: Internal
+  CVE-2023-42784:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-115
+    credit: External
+  CVE-2023-42785:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-293
+    credit: External
+  CVE-2023-42786:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-293
+    credit: External
+  CVE-2023-45584:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-209
+    credit: Internal
+  CVE-2023-45588:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-345
+    credit: External
+  CVE-2023-46715:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-407
+    credit: Internal
+  CVE-2023-46718:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-354
+    credit: External
+  CVE-2023-47539:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-439
+    credit: Internal
+  CVE-2023-48785:
+    discovery: EXTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-288
+    credit: External
+  CVE-2023-48786:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-342
+    credit: Internal
+  CVE-2023-48790:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-23-353
+    credit: Internal
   CVE-2023-50176:
     discovery: EXTERNAL
     source: psirt-field
@@ -2698,6 +2888,11 @@ cves:
     advisory: FG-IR-26-169
     credit: Fortinet is pleased to thank khalooda0x - Khaled ibn Al-Walid for reporting this
       vulnerability under responsible disclosure.
+  CVE-2026-84390:
+    discovery: INTERNAL
+    source: psirt-field
+    advisory: FG-IR-26-170
+    credit: Internal
   CVE-2026-84391:
     discovery: EXTERNAL
     source: psirt-acknowledgement
@@ -2715,6 +2910,11 @@ cves:
     source: psirt-acknowledgement
     advisory: FG-IR-26-174
     credit: Internally discovered and reported by John Headley of the Fortinet System Engineering team.
+unresolved:
+  CVE-2021-24008:
+    advisory: FG-IR-20-105
+    lastChecked: 2026-12-31T00:00:18.618Z
+    attempts: 1
 unavailable:
   CVE-2025-46773:
     advisory: FG-IR-25-246
