@@ -24,7 +24,7 @@
 #            cna-source            — the CVE record's own field
 
 vendor: fortinet
-generated: 2026-12-31T21:58:07.462Z
+generated: 2027-01-01T11:27:22.405Z
 cves:
   CVE-2019-15706:
     discovery: EXTERNAL
@@ -3159,8 +3159,8 @@ unavailable:
   CVE-2023-23775:
     advisory: FG-IR-22-448
     firstSeen: 2026-12-31T07:04:21.900Z
-    lastChecked: 2026-12-31T21:58:07.462Z
-    attempts: 2
+    lastChecked: 2027-01-01T11:27:22.405Z
+    attempts: 3
   CVE-2025-46773:
     advisory: FG-IR-25-246
     firstSeen: 2026-10-21T17:22:17.576Z
